@@ -73,6 +73,9 @@ rules_version: v1.3
   - 回执必带 `node_id` 与 `parent_id`，缺一即按未交付（D-01）。
 - 「推」单字仍禁用；但判据从"人点头"改为"按上面三条各自过闸"。
 
+**D-07c 落点与代收盘（2026-12-08）。** 未拿到私有 hub 凭据的一方（现为 520），交付单落 **公开镜像** `delivery-hub-mirror` 的 `refs/heads/inbox/<工程>`；审计员每轮用镜像→私有 hub `inbox/<工程>` 代收盘（逐字不改，commit 里记来源 sha）。判据：`git ls-remote` 镜像该分支 HEAD 与 hub 该分支内容一致。
+**D-07d 口径同源（canon）。** 跨仓共用的规则段落（现为「交付动作受控词」）唯一真源是 `protocol/canon/M3.md`（含 `{{REPO}}`/`{{HUB_BRANCH}}`/`{{LIB_FOLDER}}` 占位符，取值见 `protocol/canon/values.json`）。各仓副本必须与真源逐字一致，用 `protocol/bin/canon_check.py <工程> --repo <仓>` 机检，`VERDICT=PASS` 才许开工。禁各自改写措辞。
+
 **D-08 UNKNOWN 三要素。** 每条 UNKNOWN 必须写：项名 | 为什么判不了 | 需要什么条件才能判。三要素缺失 → 退回。
 
 ## 四 入场与交接（换模型 / 新项目）
