@@ -1,6 +1,6 @@
 # 交付纪律 v1（唯一真源）
 
-rules_version: v1
+rules_version: v1.1
 
 > 本文件是三个角色（520 模型 / i安 模型 / 审计员）共用的唯一交付规矩。改本文件必须走"规则变更票"（type=FT，phase=RULE），一票一 commit，并在单里给旧条文与新条文对照。任何角色引用本文件时以本文件当前版本为准，聊天里说的不算。
 
@@ -50,9 +50,11 @@ rules_version: v1
 
 **D-14 回单必回应。** 审计员回单里每条退回项给编号 R-n。下一张单必须以 `responds_to` 指回该回单，并在【三 改动】后附"上单整改对照表"（R-n → 改法 → 判据 → 结论）。
 
+**D-15 审计可读性（v1.1 新增）。** 中枢必须存在一条**公开只读镜像**（`delivery-hub-mirror`），每次 `dlv.sh push` 同步推一份 `inbox/` + `audit/` + `STATE.json` + `START-HERE.md`。理由：审计员无 GitHub 凭据，私有仓对它等于不存在——已实测 `git ls-remote` 私有仓返回 `could not read Username`，即"交付了但审计员看不见 = 未交付"（D-01 的延伸）。单内仍禁写口令/密钥内容（沿用 D-06）。
+
 ## 六 推送机制（"自动推"如何成立）
 
-1. `dlv.sh push <单>` 是**唯一推送出口**：先跑 `dlv_check.py`，不过不推；过了才写进 hub `inbox/<工程>/` 并以 `DLV: <id> <verdict>` 提交、推到 `inbox/<工程>` 分支。
+1. `dlv.sh push <单>` 是**唯一推送出口**（推两条：`inbox/<工程>` + 镜像 `mirror`）：先跑 `dlv_check.py`，不过不推；过了才写进 hub `inbox/<工程>/` 并以 `DLV: <id> <verdict>` 提交、推到 `inbox/<工程>` 分支。
 2. 各自仓装 pre-push 钩子，拦直推：
 
 ```bash

@@ -67,6 +67,20 @@ push)
   ( cd "$hub" && git add "inbox/$proj" && \
     git commit -q -m "DLV: $id $vd" && \
     git push -q origin "HEAD:inbox/$proj" ) && echo "PUSHED $id -> inbox/$proj ($(git -C "$hub" rev-parse --short HEAD))"
+  # D-15 审计可读性：同步到公开只读镜像
+  if git -C "$hub" remote get-url mirror >/dev/null 2>&1; then
+    ( cd "$hub" && git push -q mirror HEAD:mirror ) && echo "MIRROR 已同步 (D-15)"
+  else
+    echo "MIRROR 未配置 —— git remote add mirror <公开镜像仓URL>（D-15 要求，否则审计员看不见 = 未交付）"
+  fi
+  ;;
+sync)
+  hub="${DLV_HUB:-$PROTO/..}"
+  git -C "$hub" remote get-url mirror >/dev/null 2>&1 || { echo "BLOCK 无 mirror remote（D-15）"; exit 1; }
+  git -C "$hub" add -A && { git -C "$hub" commit -q -m "sync: hub 快照 $(date +%FT%T)" || true; }
+  git -C "$hub" push -q origin HEAD:main && echo "main 已推"
+  git -C "$hub" push -q mirror HEAD:mirror && echo "mirror 已同步 $(git -C "$hub" rev-parse --short HEAD)"
+  ;;
   ;;
 *) usage ;;
 esac
