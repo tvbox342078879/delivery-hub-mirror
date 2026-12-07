@@ -17,8 +17,11 @@ def env_identity(repo):
     """识别层复用：直接调各仓现成的 next_anchor.env_anchor（不另写一套 ENV_ID 读取，防副本脱钩）。
     读不到 → None，不伪造。"""
     import importlib.util
-    fp = os.path.join(repo, "hooks", "next_anchor.py")
-    if not os.path.isfile(fp):
+    for cand in ("hooks/next_anchor.py", "boot/hooks/next_anchor.py"):
+        fp = os.path.join(repo, cand)
+        if os.path.isfile(fp):
+            break
+    else:
         return None
     try:
         spec = importlib.util.spec_from_file_location("next_anchor_probe", fp)
