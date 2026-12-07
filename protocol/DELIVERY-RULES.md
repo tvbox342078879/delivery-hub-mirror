@@ -67,7 +67,7 @@ rules_version: v1.3
 **D-07b 通道词唯一所指（2026-12-08，作废 core-8 M3 原「二选一分别点头」口径）。**
 - **推代码** = `commit/push` 自己仓 `main` + hub `inbox/<自己>`。默认必须做，不问人。
 - **发线上** = `publish.sh` 门2（COS `update/*.bin` / GH Release / 更新清单）。自动，受 `deliver_gate` 三值一致闸；不过即 BLOCK，不问人。
-- **推仓库** = APK zip 上传到**豆包「资料库」→「我的资料」→「i安」→「APK」夹**。死 ID：`parent=7VFU0secUZrWXqsCtjUgqc`、`space=dPQlQDHy2BUBWH2Zecy8Kd`，工具=宿主 `LibraryUpload`。
+- **推仓库** = APK zip 上传到**WorkBuddy「资料库」→「我的资料」→「i安」→「APK」夹**。死 ID：`parent=7VFU0secUZrWXqsCtjUgqc`、`space=dPQlQDHy2BUBWH2Zecy8Kd`，工具=宿主 `LibraryUpload`。
   - **不是**百度网盘 / bdpan / COS / GitHub / 任何第三方网盘；
   - **不是** App 内的「云盘」「网盘转存」页面——那是产品功能，与交付通道同名不同物；
   - 回执必带 `node_id` 与 `parent_id`，缺一即按未交付（D-01）。

@@ -32,7 +32,7 @@ def main():
     # D-07b 通道词：把「推仓库」说成「网盘」= 混用两个不同物
     for ln in raw.splitlines():
         if "网盘" in ln and any(w in ln for w in CHANNEL_WORDS):
-            errs.append("通道词混用（D-07b）：推仓库目标=豆包「资料库」i安/APK 夹，非网盘；行：%s" % ln.strip()[:40])
+            errs.append("通道词混用（D-07b）：推仓库目标=WorkBuddy「资料库」i安/APK 夹，非网盘也非豆包资料库；行：%s" % ln.strip()[:40])
             break
 
     # front-matter
