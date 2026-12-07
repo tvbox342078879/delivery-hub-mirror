@@ -1,0 +1,41 @@
+{
+  "rules_version": "v1",
+  "updated_at": "2026-12-08T02:10+08:00",
+  "updated_by": "审计员（待 i安 模型代抄进 audit 分支）",
+  "projects": {
+    "iAn": {
+      "repo": "https://github.com/tvbox342078879/zhiyuan-app.git",
+      "branch": "main",
+      "head": "35c16aa233ac7dd7a3c1f771b8b92eac9a8b9b21",
+      "phase": "P0 已合流；P1 草案已交，S3 未开",
+      "rules_version": "v0（未接入 v1）",
+      "open_items": [
+        "R-1 编号冲突：core-8 只到 B-19，草案写 20.B-21 / 21.B-22，跳号且错位",
+        "R-2 判据为文本 contains，改行为判据",
+        "R-3 B-22 无锚点，先给 handoff 模板+闸+fixture",
+        "R-4 两票 rollback drill 全 UNKNOWN，自违 B-21",
+        "X1 build.gradle.kts 硬编码本机 key，仓不可移植构建",
+        "X2 irelease.jks 单点无备份",
+        "X3 交付状态.json 写可交付=true，与 A-1/A-2/A-4 未闭环矛盾",
+        "方案1 文档 A/B 两条未改（:84 目标句、:86 先2后1）"
+      ],
+      "blocked_by": "R-1..R-4 + X1/X2/X3",
+      "last_audit": "2026-12-08T01:40+08:00 · 退回（PARTIAL）"
+    },
+    "520": {
+      "repo": "https://github.com/tvbox342078879/520pro.git",
+      "branch": "main",
+      "head": "275049d5628d5998aa39254fd79ebc59e9a0591e",
+      "phase": "P0-0 完成，待 P0-1",
+      "rules_version": "v1（B-21 已入 core-8；B-17 墓碑退役）",
+      "open_items": [
+        "包内 settings.hooks.json 缺 guard_cmd 两注册（本地已加未回流）",
+        "版本三值 0.8.89 与 tag 520/v0.8.90 不一致；ENV_ID.head 仍旧值",
+        "云函数 __probe_readonly__ 假卡未作废；P0 交付上报 503 未成功",
+        "七数看板：假 S1 待按可达性重算、闸 fixture 未建"
+      ],
+      "blocked_by": "包内注册回流 + 三值对齐",
+      "last_audit": "2026-12-07T22:00+08:00 · 复核通过（附 3 项待修）"
+    }
+  }
+}
