@@ -97,12 +97,19 @@ def check(plan_path, repo, progress_path=None):
     return plan, devs
 
 
+def has_prog(repo, plan):
+    return (pathlib.Path(repo) / plan.get("progress_file", "docs/交付/PROGRESS.json")).is_file()
+
+
 def board(plan_dir, projects):
     rows, total_dev = [], 0
     for proj, repo in projects.items():
         plan, devs = check(plan_dir / ("PLAN-%s.json" % proj), repo)
         if plan is None:
             rows.append((proj, "?", "清单缺失", 1)); total_dev += 1; continue
+        if not has_prog(repo, plan):
+            rows.append((proj, "缺文件", "先建 docs/交付/PROGRESS.json（拷 seed）再谈进度", 0))
+            continue
         st_items = (load((pathlib.Path(repo) / plan["progress_file"]).as_posix()) or {}).get("items", {})
         done = [i["id"] for i in plan["items"] if (st_items.get(i["id"], {}) or {}).get("status") == "PASS"]
         nxt = next((i["id"] + " " + i["title"] for i in plan["items"] if (st_items.get(i["id"], {}) or {}).get("status") != "PASS"), "全部完成")
@@ -130,6 +137,10 @@ def main():
         if plan is None:
             print("FAIL 清单缺失"); return 2
         print("项目 %s · 清单 %s · 项数 %d" % (proj, plan.get("plan_version"), len(plan["items"])))
+        if not has_prog(repo, plan):
+            print("  [MISSING-PROGRESS] 该仓没有 %s —— 进度不存在 ≠ 0 偏差，先建进度文件" % plan.get("progress_file"))
+            print("  mkdir -p docs/交付 && cp plan/PROGRESS-%s.seed.json docs/交付/PROGRESS.json" % proj)
+            return 2
         if not devs:
             print("偏差 0 项（清单与进度一致，且证据可命中）"); return 0
         for kind, i, why in devs:
