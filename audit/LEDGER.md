@@ -7,6 +7,7 @@
 |---|---|---|---|---|---|---|
 | RV-iAn-20261208-001 | zhiyuan-app @35c16aa | — | BLOCK | `audit/RV-iAn-20261208-001-复核.md` | 2026-12-08 | R-1..R-8 |
 | RV-iAn-20261208-002 | zhiyuan-app @3bdda5c | 001 | PARTIAL | `audit/RV-iAn-20261208-002-复核.md` | 2026-12-08 | R-9..R-12 + 私钥高危 |
+| DEC-iAn-20261208-001 | RV-iAn-20261208-003【六】四条 | 7564f1f | PASS（用户授权：按建议） | `audit/DEC-iAn-20261208-001-四条待拍板裁决.md` | 2026-12-08 | 签名措辞A/hosts绑定A/R-7异地A/Gradle不升B；authz_by=用户 |
 | RV-iAn-20261208-003 | zhiyuan-app @7564f1f | RV-iAn-20261208-002 | PARTIAL | `audit/RV-iAn-20261208-003-复核.md` | 2026-12-08 | R-13(R-9 未接线)/R-14(进度版本)；R-11/R-12/R-7 已闭环 |
 | INC-iAn-20261208T030835 | INCIDENT-iAn-20261208T030835 | zhiyuan-app @7564f1f | PASS（只读，无票，不追责） | `docs/交付/INCIDENT-iAn-20261208T030835.md`（对方仓） | 2026-12-08 | iAn 误在 520pro 跑 preflight；已登记，口径提醒一次 |
 | RV-520-20261208-001 | 520pro @d17c0f9 | d94d18e | PARTIAL | `audit/RV-520-20261208-001-复核.md` | 2026-12-08 | R-13/R-14/R-17；R-15/R-16 撤回（上游未就绪） |
