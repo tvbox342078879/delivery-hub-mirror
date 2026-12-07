@@ -38,6 +38,8 @@ def main():
             if ":" in line:
                 k, v = line.split(":", 1)
                 fm[k.strip()] = v.strip()
+    if fm.get("rules_version", "") >= "v1.3" and not fm.get("progress_ref"):
+        errs.append("v1.3 起 front-matter 必填 progress_ref（指回 docs/交付/PROGRESS.json 的 commit:路径）")
     for k in REQUIRED:
         if not fm.get(k):
             errs.append("front-matter 缺字段 %s" % k)

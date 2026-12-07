@@ -1,6 +1,6 @@
 {
-  "rules_version": "v1.2.1",
-  "updated_at": "2026-12-08T03:10+08:00",
+  "rules_version": "v1.3",
+  "updated_at": "2026-12-08T03:40+08:00",
   "updated_by": "审计员（自落 audit，不再代抄）",
   "projects": {
     "iAn": {
@@ -75,5 +75,17 @@
       "credential": "账号 token，仅用于 audit 分支"
     }
   },
-  "ticket_required_note": "见 protocol/DELIVERY-RULES.md D-18；授权票模板 protocol/templates/AUTHZ.md"
+  "ticket_required_note": "见 protocol/DELIVERY-RULES.md D-18；授权票模板 protocol/templates/AUTHZ.md",
+  "plans": {
+    "iAn": {
+      "plan_version": "v1",
+      "items": 14,
+      "progress_file": "docs/交付/PROGRESS.json"
+    },
+    "520": {
+      "plan_version": "v5",
+      "items": 22,
+      "progress_file": "docs/交付/PROGRESS.json"
+    }
+  }
 }

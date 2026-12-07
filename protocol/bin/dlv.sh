@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # 统一交付中枢 · 唯一入口脚本（放在 delivery-hub/protocol/bin/dlv.sh）
 # 用法：
+#   dlv.sh board                              # 一屏进度：谁到哪、下一步、偏差几项
+#   dlv.sh progress <工程> [仓路径]           # 单项目偏差明细
+#   dlv.sh incident <工程> <一句话>           # 越界/违规事件记录
 #   dlv.sh enter  <工程> [仓路径]         # 开工前入场自检：规则版本+现状+领先落后+未闭环单
 #   dlv.sh new    <工程> <FT|HANDOFF|ONBOARD> <阶段> [仓路径]   # 生成交付单
 #   dlv.sh check  <单文件>                # 校验交付单（push 前必跑）
@@ -17,6 +20,16 @@ usage() { sed -n '2,12p' "${BASH_SOURCE[0]}"; exit 2; }
 cmd="${1:-}"; shift || true
 
 case "$cmd" in
+board)
+  PLAN_DIR="$PROTO/../plan"
+  $PY "$PLAN_DIR/progress.py" --board --plan-dir "$PLAN_DIR" --projects "${DLV_PROJECTS:-{\"520\":\"$HOME/520pro\",\"iAn\":\"$HOME/zhiyuan-app\"}}"
+  exit $?
+  ;;
+progress)
+  PLAN_DIR="$PROTO/../plan"
+  $PY "$PLAN_DIR/progress.py" --check "${1:?工程}" --repo "${2:-.}" --plan-dir "$PLAN_DIR"
+  exit $?
+  ;;
 incident)
   # dlv.sh incident <工程> <一句话>  → 在自己仓 docs/交付/ 生成越界/违规事件记录（自己写不了 audit，由审计员转记台账）
   proj="${1:?工程}"; shift || true; msg="${*:?一句话说明：谁 何时 动了什么 有无票}"
@@ -32,8 +45,10 @@ enter)
   $PY "$HERE/dlv_whoami.py" --actor "${DL_ACTOR:-$proj}" --repo "$repo" --hub-branch "inbox/$proj" 2>&1 | sed 's/^/    /'
   rc0=${PIPESTATUS[0]}
   if [ "$rc0" != "0" ]; then echo "    ✗ 身份未认领或越界 → 禁开工（要动别人仓先出 AUTHZ 单）"; exit 3; fi
-  echo "[1] 规则版本: $(grep -m1 'rules_version' "$PROTO/DELIVERY-RULES.md" | sed 's/.*: *//')"
-  echo "[2] 现状（hub STATE.json）:"
+  echo "[1] 进度（清单×进度对账）:"
+  $PY "$PROTO/../plan/progress.py" --check "$proj" --repo "$repo" --plan-dir "$PROTO/../plan" 2>&1 | sed 's/^/    /' | head -8
+  echo "[2] 规则版本: $(grep -m1 'rules_version' "$PROTO/DELIVERY-RULES.md" | sed 's/.*: *//')"
+  echo "[3] 现状（hub STATE.json）:"
   $PY - "$PROTO/../STATE.json" "$proj" <<'PY'
 import json,sys
 try: st=json.load(open(sys.argv[1]))
@@ -43,10 +58,10 @@ if not blk: print("    UNKNOWN STATE.json 无此工程：%s（新项目请走 ON
 for k in ("branch","head","phase","rules_version","open_items","blocked_by","last_audit"):
     print("    %-14s %s"%(k,blk.get(k)))
 PY
-  echo "[3] 双向对账:"
+  echo "[4] 双向对账:"
   $PY "$GATES/preflight_ledger.py" "$repo" 2>&1 | sed 's/^/    /'
   rc=${PIPESTATUS[0]}
-  echo "[4] 未闭环单（verdict 非 PASS 的最新 3 张）:"
+  echo "[5] 未闭环单（verdict 非 PASS 的最新 3 张）:"
   ls -1 "$repo"/docs/交付/DLV-*.md 2>/dev/null | tail -3 | while read -r f; do
       printf '    %s %s\n' "$(grep -m1 '^verdict:' "$f" | sed 's/verdict: *//')" "$(basename "$f")"
   done
