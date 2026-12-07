@@ -4,10 +4,11 @@
 # rc: 0 PASS / 1 BLOCK
 import sys
 import re
+import json
 import pathlib
 
 REQUIRED = ["dlv_id", "project", "type", "phase", "commit", "parent",
-            "rollback_ref", "verdict", "unknown", "author", "rules_version", "ts"]
+            "rollback_ref", "verdict", "unknown", "author", "actor", "rules_version", "ts"]
 VERDICTS = {"PASS", "PARTIAL", "BLOCK"}
 LINE_VERDICTS = {"PASS", "BLOCK", "FAIL", "SKIP", "UNKNOWN"}
 SECTIONS = ["【一 取证】", "【二 判据】", "【三 改动】", "【四 未做与UNKNOWN】", "【五 回滚】", "【六 待拍板】"]
@@ -42,6 +43,24 @@ def main():
         errs.append("verdict 取值非法：%s（只许 %s）" % (fm["verdict"], "/".join(sorted(VERDICTS))))
     if not re.match(r"^DLV-[A-Za-z0-9]+-\d{8}-\d{3}$", fm.get("dlv_id", "")):
         errs.append("dlv_id 格式错：%s（应 DLV-<工程>-<YYYYMMDD>-<3位序号>）" % fm.get("dlv_id"))
+    # ── D-17 身份认领校验：actor 必须在 actor_map 里，且与 project 一致 ──
+    try:
+        amap = json.loads((pathlib.Path(__file__).resolve().parent / "actor_map.json").read_text(encoding="utf-8"))
+        roles = amap["roles"]
+    except Exception as e:
+        errs.append("actor_map.json 不可读，身份无法判定：%s" % e)
+        roles = {}
+    act, proj, rv = fm.get("actor", ""), fm.get("project", ""), fm.get("rules_version", "")
+    if not act:
+        if rv >= "v1.2":
+            errs.append("v1.2 起 front-matter 必填 actor（身份未认领的单不受理）：补 actor: %s" % (proj or "<自己>"))
+        else:
+            warns.append("缺 actor（v1.1 旧单，可受理但不计身份已认领）")
+    elif roles:
+        if act not in roles:
+            errs.append("actor 非法：%s（只许 %s）" % (act, "/".join(roles)))
+        elif proj and act.lower() != proj.lower():
+            errs.append("身份与单不符：actor=%s 却在 project=%s 名下交单（越界）" % (act, proj))
     for k in ("commit", "parent"):
         if fm.get(k) and not re.match(r"^[0-9a-fA-F]{7,40}$", fm[k]):
             errs.append("%s 不是 commit sha：%s" % (k, fm[k]))

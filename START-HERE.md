@@ -10,6 +10,13 @@
 | i安 模型 | `inbox/iAn/`、`zhiyuan-app` 仓、`audit/`（代抄） | `bash protocol/bin/dlv.sh enter iAn /workspace/zhiyuan-app` |
 | 审计员 | 只读 | `git fetch --all && bash protocol/gates/preflight_ledger.py <repo>` |
 
+## 第一步半：认领身份（D-17，v1.2 起强制）
+
+```bash
+python3 protocol/bin/dlv_whoami.py --actor <520|iAn|audit> --repo <你的仓> --hub-branch <inbox/自己>
+```
+`VERDICT=PASS` 才开工。**在别人的仓里跑、或想推别人的分支，会当场 FAIL**——这就是"未经用户明确动别人仓库不允许私自动"的机器版。真要动别人仓，先要一张 `type=AUTHZ` 单（用户授权原文 + 范围 + 有效期 + 授权人）。
+
 ## 第二步：只读三样
 
 1. `protocol/DELIVERY-RULES.md` —— 纪律（当前 `rules_version: v1`）
