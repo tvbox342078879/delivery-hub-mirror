@@ -10,6 +10,8 @@ import pathlib
 REQUIRED = ["dlv_id", "project", "type", "phase", "commit", "parent",
             "rollback_ref", "verdict", "unknown", "author", "actor", "rules_version", "ts"]
 VERDICTS = {"PASS", "PARTIAL", "BLOCK"}
+CHANNEL_WORDS = ("推仓库", "推资料库", "上传仓库", "仓库")
+
 TYPES = {"FT", "HANDOFF", "ONBOARD", "AUTHZ"}
 AUTHZ_FIELDS = ["authz_quote", "authz_scope", "authz_until", "authz_by"]
 LINE_VERDICTS = {"PASS", "BLOCK", "FAIL", "SKIP", "UNKNOWN"}
@@ -27,6 +29,11 @@ def main():
         return 1
     raw = p.read_text(encoding="utf-8")
     errs, warns = [], []
+    # D-07b 通道词：把「推仓库」说成「网盘」= 混用两个不同物
+    for ln in raw.splitlines():
+        if "网盘" in ln and any(w in ln for w in CHANNEL_WORDS):
+            errs.append("通道词混用（D-07b）：推仓库目标=豆包「资料库」i安/APK 夹，非网盘；行：%s" % ln.strip()[:40])
+            break
 
     # front-matter
     m = re.match(r"(?s)^---\s*\n(.*?)\n---", raw)

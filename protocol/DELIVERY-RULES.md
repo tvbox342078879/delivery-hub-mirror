@@ -64,6 +64,15 @@ rules_version: v1.3
 
 **D-07 禁词。** 禁用：基本可用、大体、应该没问题、差不多、大概率、已基本完成、问题不大、已验证。结论只能落在 verdict 行。
 
+**D-07b 通道词唯一所指（2026-12-08，作废 core-8 M3 原「二选一分别点头」口径）。**
+- **推代码** = `commit/push` 自己仓 `main` + hub `inbox/<自己>`。默认必须做，不问人。
+- **发线上** = `publish.sh` 门2（COS `update/*.bin` / GH Release / 更新清单）。自动，受 `deliver_gate` 三值一致闸；不过即 BLOCK，不问人。
+- **推仓库** = APK zip 上传到**豆包「资料库」→「我的资料」→「i安」→「APK」夹**。死 ID：`parent=7VFU0secUZrWXqsCtjUgqc`、`space=dPQlQDHy2BUBWH2Zecy8Kd`，工具=宿主 `LibraryUpload`。
+  - **不是**百度网盘 / bdpan / COS / GitHub / 任何第三方网盘；
+  - **不是** App 内的「云盘」「网盘转存」页面——那是产品功能，与交付通道同名不同物；
+  - 回执必带 `node_id` 与 `parent_id`，缺一即按未交付（D-01）。
+- 「推」单字仍禁用；但判据从"人点头"改为"按上面三条各自过闸"。
+
 **D-08 UNKNOWN 三要素。** 每条 UNKNOWN 必须写：项名 | 为什么判不了 | 需要什么条件才能判。三要素缺失 → 退回。
 
 ## 四 入场与交接（换模型 / 新项目）
