@@ -17,9 +17,21 @@ usage() { sed -n '2,12p' "${BASH_SOURCE[0]}"; exit 2; }
 cmd="${1:-}"; shift || true
 
 case "$cmd" in
+incident)
+  # dlv.sh incident <工程> <一句话>  → 在自己仓 docs/交付/ 生成越界/违规事件记录（自己写不了 audit，由审计员转记台账）
+  proj="${1:?工程}"; shift || true; msg="${*:?一句话说明：谁 何时 动了什么 有无票}"
+  ts=$(date +%Y%m%dT%H%M%S); f="docs/交付/INCIDENT-${proj}-${ts}.md"
+  mkdir -p "$(dirname "$f")"
+  { echo "---"; echo "type: INCIDENT"; echo "actor: $proj"; echo "ts: $(date -Iseconds)"; echo "hub_branch: inbox/$proj"; echo "---"; echo; echo "# 事件"; echo; echo "$msg"; echo; echo "## 处置"; echo "- 已停手：是"; echo "- 有无 AUTHZ 票：见上"; echo "- 待审计员转记 audit/LEDGER.md"; } > "$f"
+  echo "已生成 $f（随后走自己的 inbox 分支推送，审计员读后转记台账）"
+  ;;
 enter)
   proj="${1:?工程 e.g. iAn|520}"; repo="${2:-.}"
   echo "── 入场自检 · $proj ──"
+  echo "[0] 身份认领（D-17）:"
+  $PY "$HERE/dlv_whoami.py" --actor "${DL_ACTOR:-$proj}" --repo "$repo" --hub-branch "inbox/$proj" 2>&1 | sed 's/^/    /'
+  rc0=${PIPESTATUS[0]}
+  if [ "$rc0" != "0" ]; then echo "    ✗ 身份未认领或越界 → 禁开工（要动别人仓先出 AUTHZ 单）"; exit 3; fi
   echo "[1] 规则版本: $(grep -m1 'rules_version' "$PROTO/DELIVERY-RULES.md" | sed 's/.*: *//')"
   echo "[2] 现状（hub STATE.json）:"
   $PY - "$PROTO/../STATE.json" "$proj" <<'PY'

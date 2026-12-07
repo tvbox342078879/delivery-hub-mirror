@@ -1,12 +1,12 @@
 # 交付纪律 v1（唯一真源）
 
-rules_version: v1.2
+rules_version: v1.2.1
 
 > 本文件是三个角色（520 模型 / i安 模型 / 审计员）共用的唯一交付规矩。改本文件必须走"规则变更票"（type=FT，phase=RULE），一票一 commit，并在单里给旧条文与新条文对照。任何角色引用本文件时以本文件当前版本为准，聊天里说的不算。
 
 ## 一 身份认领与仓界（固定，不得互换）
 
-**D-17 开工先认领身份（v1.2 新增）。** 任何角色动手前先跑 `dlv_whoami.py --actor <自己> --repo <当前仓> --hub-branch <要推的分支>`，首屏必须打出 `ACTOR / PROJECT / HUB_BRANCH / WRITABLE / TICKET_REQUIRED / VERDICT`。判据：`VERDICT=PASS` 才允许开工；单 front-matter 必填 `actor`，且 `actor` 必须与 `project` 一致——不一致即越界（`dlv_check.py` BLOCK）。
+**D-17 开工先认领身份（v1.2 新增，v1.2.1 起 `dlv.sh enter` 强制先跑）。** 任何角色动手前先跑 `dlv_whoami.py --actor <自己> --repo <当前仓> --hub-branch <要推的分支>`，首屏必须打出 `ACTOR / PROJECT / HUB_BRANCH / WRITABLE / TICKET_REQUIRED / VERDICT`。判据：`VERDICT=PASS` 才允许开工；单 front-matter 必填 `actor`，且 `actor` 必须与 `project` 一致——不一致即越界（`dlv_check.py` BLOCK）。
 
 **D-17 附：身份是两层，不许合并、不许各写一套（v1.2 新增）。**
 
@@ -34,7 +34,7 @@ rules_version: v1.2
 
 `type=AUTHZ` 单必须四件齐：① 用户授权原文（引号原样，不许转述）② 授权对象与范围（仓 / 分支 / 文件）③ 有效期（到某时刻或某一票结束）④ 授权人＝用户。缺一 → BLOCK。**模型之间不得互相授权，只有用户能授权。**
 
-越界不是技术故障，是纪律事件：当场停手，在 `audit/LEDGER.md` 记一行（谁 / 何时 / 动了什么 / 有无票），然后等票。
+越界不是技术故障，是纪律事件：当场停手 → `dlv.sh incident <工程> "<谁 何时 动了什么 有无票>"` 在自己仓 `docs/交付/` 生成 `INCIDENT-*.md`（越界者本就无权写 `audit`，所以不要求它写台账）→ 随自己 `inbox` 分支推 → 审计员读后转记 `audit/LEDGER.md`。
 
 角色与写界（表即权限，改表即改权限）：
 

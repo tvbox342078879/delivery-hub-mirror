@@ -10,6 +10,8 @@ import pathlib
 REQUIRED = ["dlv_id", "project", "type", "phase", "commit", "parent",
             "rollback_ref", "verdict", "unknown", "author", "actor", "rules_version", "ts"]
 VERDICTS = {"PASS", "PARTIAL", "BLOCK"}
+TYPES = {"FT", "HANDOFF", "ONBOARD", "AUTHZ"}
+AUTHZ_FIELDS = ["authz_quote", "authz_scope", "authz_until", "authz_by"]
 LINE_VERDICTS = {"PASS", "BLOCK", "FAIL", "SKIP", "UNKNOWN"}
 SECTIONS = ["【一 取证】", "【二 判据】", "【三 改动】", "【四 未做与UNKNOWN】", "【五 回滚】", "【六 待拍板】"]
 BANNED = ["基本可用", "大体", "应该没问题", "差不多", "大概率", "已基本完成", "应该可以", "问题不大"]
@@ -41,6 +43,14 @@ def main():
             errs.append("front-matter 缺字段 %s" % k)
     if fm.get("verdict") and fm["verdict"] not in VERDICTS:
         errs.append("verdict 取值非法：%s（只许 %s）" % (fm["verdict"], "/".join(sorted(VERDICTS))))
+    if fm.get("type") and fm["type"] not in TYPES:
+        errs.append("type 取值非法：%s（只许 %s）" % (fm["type"], "/".join(sorted(TYPES))))
+    if fm.get("type") == "AUTHZ":
+        if fm.get("parent", "") in ("none", "无", "-"):
+            fm["parent"] = ""
+        for k in AUTHZ_FIELDS:
+            if not fm.get(k) or fm.get(k, "").startswith("<"):
+                errs.append("AUTHZ 票缺 %s（四件齐才受理；模型不得互授，只有用户能授权）" % k)
     if not re.match(r"^DLV-[A-Za-z0-9]+-\d{8}-\d{3}$", fm.get("dlv_id", "")):
         errs.append("dlv_id 格式错：%s（应 DLV-<工程>-<YYYYMMDD>-<3位序号>）" % fm.get("dlv_id"))
     # ── D-17 身份认领校验：actor 必须在 actor_map 里，且与 project 一致 ──
