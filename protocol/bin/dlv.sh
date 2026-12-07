@@ -81,6 +81,5 @@ sync)
   git -C "$hub" push -q origin HEAD:main && echo "main 已推"
   git -C "$hub" push -q mirror HEAD:mirror && echo "mirror 已同步 $(git -C "$hub" rev-parse --short HEAD)"
   ;;
-  ;;
 *) usage ;;
 esac
