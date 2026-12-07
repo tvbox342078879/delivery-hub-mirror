@@ -69,7 +69,8 @@ def main():
     print("LOCAL_BRANCH=%s" % (cur or "(未知)"))
     print("SIGNATURE=%s" % (sig or "(未设)"))
     if env:
-        print("ENV=%s（%s，v%s）" % (env["env_id"], env["role"], env["version"]))
+        v = env["version"]
+        print("ENV=%s（%s，%s）" % (env["env_id"], env["role"], v if v.startswith(("v","P","0")) else "v"+v))
         # 识别层与授权层冲突：环境身份指向的不是自己的仓 → 越界（防"串仓"）
         if r["own_repos"] and not any(o.split("/")[-1] in env["env_id"] for o in r["own_repos"]):
             fails.append("身份错位：环境身份 %s 不是你的仓（你只有 %s）" % (env["env_id"], "、".join(r["own_repos"])))
