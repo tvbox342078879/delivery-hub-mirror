@@ -12,7 +12,7 @@ REQUIRED = ["dlv_id", "project", "type", "phase", "commit", "parent",
 VERDICTS = {"PASS", "PARTIAL", "BLOCK"}
 CHANNEL_WORDS = ("推仓库", "推资料库", "上传仓库", "仓库")
 
-TYPES = {"FT", "HANDOFF", "ONBOARD", "AUTHZ"}
+TYPES = {"FT", "HANDOFF", "ONBOARD", "AUTHZ", "RV"}
 AUTHZ_FIELDS = ["authz_quote", "authz_scope", "authz_until", "authz_by"]
 LINE_VERDICTS = {"PASS", "BLOCK", "FAIL", "SKIP", "UNKNOWN"}
 SECTIONS = ["【一 取证】", "【二 判据】", "【三 改动】", "【四 未做与UNKNOWN】", "【五 回滚】", "【六 待拍板】"]
@@ -78,7 +78,7 @@ def main():
     elif roles:
         if act not in roles:
             errs.append("actor 非法：%s（只许 %s）" % (act, "/".join(roles)))
-        elif proj and act.lower() != proj.lower():
+        elif proj and act.lower() != proj.lower() and not (act == "audit" and fm.get("type") == "RV"):
             errs.append("身份与单不符：actor=%s 却在 project=%s 名下交单（越界）" % (act, proj))
     for k in ("commit", "parent"):
         if fm.get(k) and not re.match(r"^[0-9a-fA-F]{7,40}$", fm[k]):
