@@ -8,6 +8,20 @@ rules_version: v1.2
 
 **D-17 开工先认领身份（v1.2 新增）。** 任何角色动手前先跑 `dlv_whoami.py --actor <自己> --repo <当前仓> --hub-branch <要推的分支>`，首屏必须打出 `ACTOR / PROJECT / HUB_BRANCH / WRITABLE / TICKET_REQUIRED / VERDICT`。判据：`VERDICT=PASS` 才允许开工；单 front-matter 必填 `actor`，且 `actor` 必须与 `project` 一致——不一致即越界（`dlv_check.py` BLOCK）。
 
+**D-17 附：身份是两层，不许合并、不许各写一套（v1.2 新增）。**
+
+| 层 | 已存在/新增 | 判什么 | 落点 | 失败时 |
+|---|---|---|---|---|
+| **识别层**（旧，2026-11-19 起） | **已存在，保留不动** | 我在**哪个环境**：`env_id` / `role` / `version` | 各仓 `ENV_ID.json` + `hooks/next_anchor.py:126-158`，每轮注入 `🪪 环境身份：<env_id>（角色…，版本…）` | 缺失即降级 `None`、**只提示不拦截**（防串仓、防多版本混淆） |
+| **授权层**（新，本版） | 新增 | 我**能写哪里**：自有仓 / 自有分支 / 白名单 | `protocol/bin/actor_map.json` + `dlv_whoami.py`，开工一次 | 越界即 `VERDICT=FAIL`、**硬拦** |
+
+两条硬约束：
+
+1. **授权层必须复用识别层，不许另写 ENV_ID 读取。** `dlv_whoami.py` 直接 `importlib` 调各仓现成的 `next_anchor.env_anchor()`（实测 520pro → `ENV=520pro-main（源仓·规则闭环主线，v0.8.91）`）；读不到就写 `ENV=UNKNOWN`，不伪造。理由：两处手写读取 = 副本脱钩（同病15 第 19 例）。
+2. **两层冲突即越界。** 若识别层给出的 `env_id` 不是授权层名单里自己的仓 → `FAIL 身份错位`。这一条正是"串仓库"的机器版：环境说你在 A 仓，授权说你不许动 A 仓，当场拦。
+
+识别层自己也有已知缺陷：520 侧 `verify/tests/test_env_anchor.py` 仍把 `/workspace/新生态` 写死在用例里（实测 `✗ 新生态 读出身份 ← None`），而该目录是易失环境。这是"判据写死静态路径"（病15 第 19 例同型），修法是把它换成临时 fixture 或标 `SKIP`，不是改实现。
+
 **D-18 仓界三条（v1.2 新增）。** 默认只动「自己的仓 + 自己那条 hub 分支」，其余一律要先有票：
 
 | 动作 | 无票 | 有票 |
