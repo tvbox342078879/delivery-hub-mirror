@@ -2,7 +2,7 @@
   "_doc": "520 施工清单（单一真源）。来源：520规则体系整改_单一施工总册 v5 第2章七阶段。改清单须走规则变更票；本文件只写'要做什么'，不写'做到哪'。",
   "_schema_version": 1,
   "project": "520",
-  "plan_version": "v5.1",
+  "plan_version": "v5.2",
   "progress_file": "docs/交付/PROGRESS.json",
   "order_rule": "prereq 全部 PASS 之后才允许 PASS 后置项；违反即 BLOCK（跳步）",
   "items": [
@@ -36,15 +36,6 @@
       "id": "P0-1",
       "stage": "P0",
       "title": "票据最小版（每票可记 rollback.ref/sha/drill）",
-      "prereq": [
-        "P0-0c"
-      ],
-      "evidence": "file:line"
-    },
-    {
-      "id": "P0-2",
-      "stage": "P0",
-      "title": "注册 guard_cmd（settings 两处注册入包）",
       "prereq": [
         "P0-0c"
       ],
