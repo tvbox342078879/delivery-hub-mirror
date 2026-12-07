@@ -137,12 +137,18 @@ def main():
         if plan is None:
             print("FAIL 清单缺失"); return 2
         print("项目 %s · 清单 %s · 项数 %d" % (proj, plan.get("plan_version"), len(plan["items"])))
+        st = (load(str(pathlib.Path(repo) / plan.get("progress_file")))).get("items", {}) if has_prog(repo, plan) else {}
         if not has_prog(repo, plan):
             print("  [MISSING-PROGRESS] 该仓没有 %s —— 进度不存在 ≠ 0 偏差，先建进度文件" % plan.get("progress_file"))
             print("  mkdir -p docs/交付 && cp plan/PROGRESS-%s.seed.json docs/交付/PROGRESS.json" % proj)
             return 2
+        done = sum(1 for i in plan["items"] if (st.get(i["id"], {}) or {}).get("status") == "PASS")
+        if not devs and done == 0:
+            print("  [EMPTY-PROGRESS] 进度文件存在但一项都没打勾（0/%d）—— 空进度不是绿，是没报进度" % len(plan["items"]))
+            print("  每完成一项：--bump %s . <项编号> PASS --evidence \"路径:行号\"" % proj)
+            return 2
         if not devs:
-            print("偏差 0 项（清单与进度一致，且证据可命中）"); return 0
+            print("偏差 0 项 · 已完成 %d/%d（清单与进度一致，且证据可命中）" % (done, len(plan["items"]))); return 0
         for kind, i, why in devs:
             print("  [%s] %s  %s" % (kind, i, why))
         print("偏差 %d 项" % len(devs)); return 2
