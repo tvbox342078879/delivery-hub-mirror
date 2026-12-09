@@ -48,3 +48,4 @@
 | RV-520-20261209-003 | 5425a1e 五件落地 | 520pro main + hub inbox/520 | **PARTIAL**（4/5 件过） | `audit/RV-520-20261209-003-五件落地复核.md` | 2026-12-09 | 撤B-22解T4 / 五态 / 入口闸 selftest 6:6 / 两闸接入 均实测通过；单字段 cbaf743 与 PLACEHOLDER_SHA 未正、公钥未交、L1 不可复现 |
 | RV-iAn-20261209-004 | 第四版 @505ea16 / HEAD 05ed0fa | hub inbox/iAn | **PASS** | `audit/RV-iAn-20261209-004-转PASS.md` | 2026-12-09 | 三行补齐后 dlv_check PASS；副本 1f3ab32f 一致；日志 7；六条实跑全中；仅余旧账 COPY_DRIFT 5 已声明 |
 | PR#4 pr/sel @6ae42f04 | D-24.6 SELF_TRAILER | main v1.7 | 已 merge（审计方点） | `delivery-hub/pull/4` | 2026-12-09 | 解 trailer_commit 自指循环；双样本 red5/red7 |
+| P-012 镜像缺 main | 镜像仓无规则真源分支 | delivery-hub-mirror | FIXED | `main@6ae42f04` v1.7 | 2026-12-09 | 解释 iAn/520 三次“读旧副本”的通道根因：镜像上根本没有可拉的 main |
