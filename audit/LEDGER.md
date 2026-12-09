@@ -19,6 +19,9 @@
 | PR-d24-d16 @7d79fff | 用户「以上三条，同意你的建议」 | DELIVERY-RULES v1.3 | 已提 PR #1 待 merge | `delivery-hub/pull/1`（分支 `pr/d24-d16`） | 2026-12-09 | D-16 真源归位 + D-24 五子条 + D-24.R 代收出口 + receipt_gate.py；实测 43 条真红，relay 模式降至 5 |
 | INC-iAn-audit-20261209-001 | 审计员自查 | `/home/user/520pro` | **INCIDENT（自记，不追施工方）** | 本行 | 2026-12-09 | 该副本为 11-23 05:31 clone，本地 `d6ffe86` 落后远程 41 个提交，却曾用于下「520 停摆」结论；D-26 第 3 点第一例。已改用 `git fetch` 后重判 |
 | PR-d24-d16 v1.5 @61e5f4c | 用户追加四条待办 | DELIVERY-RULES v1.4 | 已提 PR#1 待 merge | `delivery-hub/pull/1` | 2026-12-09 | D-25 平台无关 / D-26 副本时效 / D-27 记忆不构成证据(+D-27a) / D-28 问题转机制票 + discipline_gate.py 四检 |
+| MERGE-PR1 @7758a1e | protocol v1.5 | pr/d24-d16 @61e5f4c | **MERGED**（用户授权代签：「授权你代签」） | `delivery-hub` main | 2026-12-09 | main 已验：rules_version v1.5，两闸脚本在树 |
+| DEC-iAn-20261209-002 | RV-iAn-20261209-001 T 清单 | main@7758a1e | 下发 | `audit/DEC-iAn-20261209-002-接入与补单.md` | 2026-12-09 | 接入两行+七段+三张补单；authz 「以上两条都授权」 |
+| DEC-520-20261209-002 | RV-520-20261209-001 T 清单 | main@7758a1e | 下发 | `audit/DEC-520-20261209-002-接入与前置.md` | 2026-12-09 | 接入两行+五态+先修漂移+交公钥；authz 同上 |
 
 ## 落单纪律（审计员自守）
 
