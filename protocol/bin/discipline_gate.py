@@ -89,7 +89,23 @@ def check_claim(path):
         return [red("MEMORY_CLAIM", "文件不存在", path=path)], 2
     lines = open(path, encoding="utf-8").read().split("\n")
     out = []
+    # 跳过 front-matter（元数据不是断言）与【四 未做与UNKNOWN】段（其内容本身就是"判不了"的说明）
+    skip = set()
+    if lines and lines[0].strip() == "---":
+        for k in range(1, len(lines)):
+            if lines[k].strip() == "---":
+                skip.update(range(0, k + 1)); break
+    u_start = None
+    for k, ln in enumerate(lines):
+        if "【四 未做与UNKNOWN】" in ln:
+            u_start = k
+        elif u_start is not None and ("【五" in ln):
+            skip.update(range(u_start, k + 1)); u_start = None
+    if u_start is not None:
+        skip.update(range(u_start, len(lines)))
     for i, ln in enumerate(lines):
+        if i in skip:
+            continue
         if not ln.strip() or ln.lstrip().startswith(("|", "```")):
             continue
         hits = [k for k in ASSERT_KW if k in ln]
