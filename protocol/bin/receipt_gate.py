@@ -81,6 +81,7 @@ def main():
     ap.add_argument("--branch", default="main")
     ap.add_argument("--since", default="2026-12-01")
     ap.add_argument("--relay", action="store_true")
+    ap.add_argument("--no-self-trailer", action="store_true")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
 
@@ -131,6 +132,15 @@ def main():
     # D-24.1 覆盖
     rc, out, _ = git(a.repo, "log", a.branch, "--since=%s" % a.since, "--no-merges", "--pretty=%H\t%ct\t%s")
     commits = [l.split("\t") for l in out.split("\n") if l.strip()]
+    selftrailers = []
+
+    def _dlv_only(h):
+        rc3, out3, _ = git(a.repo, "-c", "core.quotepath=false", "show", "--pretty=format:", "--name-only", h)
+        files = [f.strip() for f in out3.split("\n") if f.strip()]
+        if not files:
+            return False
+        return all(re.match(r"^(inbox/[^/]+/|docs/交付/)DLV-[^/]+\.md$", f) for f in files)
+
     uncovered = []
     for h, ct, msg in commits:
         ok = False
@@ -146,6 +156,9 @@ def main():
                 if git(a.repo, "merge-base", "--is-ancestor", p, h)[0] == 0:
                     continue
         if not ok:
+            if not a.no_self_trailer and _dlv_only(h):
+                selftrailers.append({"commit": h[:9], "msg": msg[:50]})
+                continue
             uncovered.append({"commit": h[:9], "ts": int(ct), "msg": msg[:60]})
     for u in uncovered:
         label = "PENDING_RELAY" if a.relay else "NO_RECEIPT"
@@ -177,13 +190,17 @@ def main():
 
     if a.json:
         print(json.dumps({"project": a.project, "commits": len(commits), "dlv": len(dlvs),
-                          "reds": reds, "blocks": len(blocks), "rc": rc}, ensure_ascii=False, indent=1))
+                          "reds": reds, "blocks": len(blocks), "rc": rc,
+                          "self_trailers": selftrailers}, ensure_ascii=False, indent=1))
     else:
         print("GATE %s commits=%d dlv=%d red=%d" % (a.project, len(commits), len(dlvs), len(reds)))
         for r in reds[:20]:
             print("  %-16s %s" % (r.get("label"), r.get("dlv") or r.get("commit") or r.get("file")))
         if len(reds) > 20:
             print("  ... 共 %d 条" % len(reds))
+        if selftrailers:
+            print("  SELF_TRAILER %d 条（仅改 DLV 单本体，D-24.6 豁免，不阻断）：%s"
+                  % (len(selftrailers), ", ".join(s["commit"] for s in selftrailers[:6])))
     print("%s %s %s" % ("D-24", "PASS" if rc == 0 else "FAIL", "offenders=%d" % len(blocks)))
     return rc if commits or dlvs else 2
 
