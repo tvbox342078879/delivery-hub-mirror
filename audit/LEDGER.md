@@ -53,3 +53,6 @@
 | PR#5 pr/stall @7bfb970 | D-30 长任务可观测 | main v1.8 | 已 merge（审计方点） | `delivery-hub/pull/5` | 2026-12-09 | 528→ALIVE 7分 / iAn→STALL 138分，双样本成立 |
 | RV-iAn-20261209-005 | DLV-002 @7254c79（commit 4ce3aaa） | hub inbox/iAn | **PASS** | `audit/RV-iAn-20261209-005-T6复核.md` | 2026-12-09 | T-6 B 方案落地：S-2x=0、唯一真源仅 1 处指向 520、S-01~S-12 未动；整改 rules_version v1.5→v1.8、反判据补"本文件是施工纪律"=0、回滚用 git rm |
 | P-014 "已落仓"未推送 | 审计方宣布落仓未 push | audit + inbox/iAn | FIXED | `audit/ISSUES.md` | 2026-12-09 | DEC-008 首例；补推后真值 audit 1ee0def / inbox/iAn b0f6e4d |
+
+| RV-520-20261209-005 | 六修 @9b148d8 | 520pro main | **PARTIAL** | `audit/RV-520-20261209-005-六修复核.md` | 2026-12-09 | R-1/3/4/5/6 过；R-2 做反（009 弃单被洗成 commit=5425a1e→DANGLING+COPY_DRIFT）；9b148d8 与 da9e00b 双 NO_RECEIPT；S-20/21 仍 0；心跳停 12-08 |
+| P-015 代收空单 | hub 011 为 0 字节 | inbox/520 | FIXED | `inbox/520@a3b4b6f` | 2026-12-09 | 审计方代收事故；RV-004 判 PASS 未察觉；已重取 010/011 并与自仓 sha 一致 |

@@ -20,3 +20,6 @@
 | P-013 | 全通道 | **会话运行中不可插话 + 单 worker 阻塞**：520 在跑长任务（21:19→21:34 连写代码与单），用户在会话里发不出新指令，审计方也无法判断“它是否还活着” | 产品层单 worker 串行，无中断点；状态只在对话里，不落盘 | D-30：心跳 PROGRESS + 单轮≤25 步 + 同动作 3 次熔断 + 网络 30s 超时 + stall_check.py + next_step/resume_cmd 断点 | FIXED（2026-12-09 v1.8，PR#5 merge `7bfb970`） |
 
 | P-014 | 审计方 | **"已落仓"未推送**：审计方在会话里宣布已落 DEC/INSTR，实际只写本地未 commit 未 push，施工方 fetch 后看不到，只能回"无新令"，令再次退化为聊天转达 | 宣布落仓后不核 `ls-remote` 真值即结束本轮 | 每份审计件推完必须贴 `git ls-remote` 真值（分支 + sha）；宣布值与 ls-remote 不一致即红 `ANNOUNCED_NOT_PUSHED` | FIXED（2026-12-09 立；DEC-008 首例，已补推 audit `1ee0def` / inbox/iAn `b0f6e4d`） |
+
+| P-015 | 审计方 | **代收写入 0 字节空单 + 复核漏检**：hub `inbox/520/DLV-520-20261209-011.md` 实为 0 字节（blob e69de29），而我方 RV-520-004 判 PASS 并称"两处 sha256 一致"，实际无法比对 | D-24.R 代收后不核 blob size；RV 不核越界文件 | 代收后必须 `ls-tree -l` 每份 DLV size>0，且与自仓同名文件 sha256 一致；任一为 0 即红 `EMPTY_RECEIPT`。RV 必查提交全量文件，越白名单即 NO_RECEIPT | FIXED（2026-12-09 立；已按自仓 main 重取 010/011，`inbox/520@a3b4b6f`） |
+| P-016 | 全局 | **`receipt_gate` 对【三 改动】为 path:line 列表时误报 `EMPTY_PAYLOAD`**：011 第 77 行起有完整【三 改动】段但为逐条列表，闸按表格结构解析判空 | 闸只认 `| 文件:行 |` 表格，不认 `- path:line` 列表 | 闸须同时接受两种形态；回归：011 重跑不得报 EMPTY_PAYLOAD | OPEN（2026-12-09 立） |
