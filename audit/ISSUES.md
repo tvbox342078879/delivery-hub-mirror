@@ -14,3 +14,4 @@
 | P-007 | 全局 | **S 段两仓分叉 7 条**：520 `通用层/rules/施工纪律.md` 末号 S-19，zhiyuan-app `docs/施工纪律.md` 末号 S-12 | 两仓 grep S-段末号 | `docs/施工纪律.md` 的 S 段末号必须等于真源；不等即 `STALE_COPY` | OPEN（2026-12-09 立；实测 19 vs 12；导致 S-20 在 iAn 侧成跳号，D-26 第二例） |
 | P-008 | 全局 | **claim 闸误报**：front-matter 与【四 UNKNOWN】段被判 `MEMORY_CLAIM` | 对合格单跑 `--check claim` | 合格单须 PASS、造假冒充须 FAIL；两者同时成立 | OPEN→FIXED（2026-12-09 立并修，PR#2 `pr/d27b`；回归：造假样本仍 1 红、合格单 0 红） |
 | P-009 | 审计方 | **审计方 force 覆盖施工方交付**：为“对齐镜像”对 `inbox/520` 执行 `--force`，把 520 刚推的 `3bda1db`（DLV-520-20261209-010）顶出历史，施工方无从察觉 | 施工方对 hub 只有镜像读权；审计方有写权但无“只追加”约束，一次 force 即静默删除他方唯一交付 | D-29 历史只追加（禁 force inbox/*）+ `history_gate.py` 三子检 + `audit/HUB-BASELINE.json`；PR#3 已 merge（main `72fc214`） | FIXED（2026-12-09：已恢复 `3f79434`，双样本实测绿/红成立） |
+| P-010 | 全局 | `receipt_gate.py --branch <feat>` 报 `commits=0`（应为区间内提交数），`dlv=0`（未识别 hub 单） | 闸脚本对非默认分支的区间与单路径解析有缺陷 | 修正区间算法与 dlv 扫描路径；回归：对已知 3 提交区间须报 commits=3 | OPEN（2026-12-09 发现，待修，未阻断本轮判定） |

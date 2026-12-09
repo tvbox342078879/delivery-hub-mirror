@@ -44,3 +44,4 @@
 | 2 | RV-iAn-20261208-002 | DLV-iAn-20261208-002 | PARTIAL | audit/RV-iAn-20261208-002-复核.md |
 | 收 DLV-520-20261209-010 | 520 首张 12-09 单 @3bda1db | hub inbox/520 | 收（后被我误覆盖，已恢复） | `audit/RV-520-20261209-002-首单复核.md` | 2026-12-09 | 五态声称落地；自仓未 commit 故 commit 字段 cbaf743 不含改动；T4 红系沙箱 B-22 |
 | P-009 force 覆盖 | 审计方 --force inbox/520 | main v1.6 | FIXED | `protocol/bin/history_gate.py` + `audit/ISSUES.md` | 2026-12-09 | 恢复 3f79434；D-29 生效 |
+| RV-iAn-20261209-003 | 重推单 @2b44639 / HEAD 3cd5afe | hub inbox/iAn | **PARTIAL**（差两字段） | `audit/RV-iAn-20261209-003-重推复核.md` | 2026-12-09 | R-1~R-4 全过、六条实跑全中；dlv_check 仍 BLOCK（缺 actor/progress_ref），其 rc=0 系旧副本；COPY_DRIFT 6 为旧账 |
