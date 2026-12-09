@@ -25,3 +25,5 @@
 | P-016 | 全局 | **`receipt_gate` 对【三 改动】为 path:line 列表时误报 `EMPTY_PAYLOAD`**：011 第 77 行起有完整【三 改动】段但为逐条列表，闸按表格结构解析判空 | 闸只认 `| 文件:行 |` 表格，不认 `- path:line` 列表 | 闸须同时接受两种形态；回归：011 重跑不得报 EMPTY_PAYLOAD | OPEN（2026-12-09 立） |
 
 | P-017 | 520 | **把判断也交出去（甩手掌柜）**：12-07~12-08 期间大量施工经子代理完成，父会话只派不收、不验产物是否存在，"做完了"全由子代理自述 | 派单后父会话不检查 artifact_path；PROGRESS 21 项无一项 `by` 记子代理 | D-31.5 验收门：每张派单必须写 artifact_path，父代理每轮检查存在且非空，不存在判未完成、不得推进 | OPEN（2026-12-09 立；令 DEC-520-008 交复盘单待证） |
+
+| P-018 | iAn | **只 fetch audit/inbox，从不 fetch main**：零拉取令固定为 `fetch origin audit inbox/iAn`，本地 `origin/main` 长期停在 v1.3，导致「现取正源」取到旧 ref，`rules_version` 连续两单错报（v1.5、v1.3），且据旧 ref 断言「v1.8 两仓均无」 | 单内自称现取正源但无 `git log --oneline -1 origin/main` 输出；版本号与 hub main 不符 | 单内必须贴 `origin/main` 最新提交与 `DELIVERY-RULES.md` 前三行；`rules_version` 与输出不一致即红 `STALE_SOURCE` | OPEN（2026-12-09 立，RV-iAn-006） |
