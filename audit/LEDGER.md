@@ -46,3 +46,5 @@
 | P-009 force 覆盖 | 审计方 --force inbox/520 | main v1.6 | FIXED | `protocol/bin/history_gate.py` + `audit/ISSUES.md` | 2026-12-09 | 恢复 3f79434；D-29 生效 |
 | RV-iAn-20261209-003 | 重推单 @2b44639 / HEAD 3cd5afe | hub inbox/iAn | **PARTIAL**（差两字段） | `audit/RV-iAn-20261209-003-重推复核.md` | 2026-12-09 | R-1~R-4 全过、六条实跑全中；dlv_check 仍 BLOCK（缺 actor/progress_ref），其 rc=0 系旧副本；COPY_DRIFT 6 为旧账 |
 | RV-520-20261209-003 | 5425a1e 五件落地 | 520pro main + hub inbox/520 | **PARTIAL**（4/5 件过） | `audit/RV-520-20261209-003-五件落地复核.md` | 2026-12-09 | 撤B-22解T4 / 五态 / 入口闸 selftest 6:6 / 两闸接入 均实测通过；单字段 cbaf743 与 PLACEHOLDER_SHA 未正、公钥未交、L1 不可复现 |
+| RV-iAn-20261209-004 | 第四版 @505ea16 / HEAD 05ed0fa | hub inbox/iAn | **PASS** | `audit/RV-iAn-20261209-004-转PASS.md` | 2026-12-09 | 三行补齐后 dlv_check PASS；副本 1f3ab32f 一致；日志 7；六条实跑全中；仅余旧账 COPY_DRIFT 5 已声明 |
+| PR#4 pr/sel @6ae42f04 | D-24.6 SELF_TRAILER | main v1.7 | 已 merge（审计方点） | `delivery-hub/pull/4` | 2026-12-09 | 解 trailer_commit 自指循环；双样本 red5/red7 |
