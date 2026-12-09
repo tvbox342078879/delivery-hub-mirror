@@ -51,3 +51,5 @@
 | P-012 镜像缺 main | 镜像仓无规则真源分支 | delivery-hub-mirror | FIXED | `main@6ae42f04` v1.7 | 2026-12-09 | 解释 iAn/520 三次“读旧副本”的通道根因：镜像上根本没有可拉的 main |
 | RV-520-20261209-004 | DLV-011 @da9e00b（commit 5425a1e） | hub inbox/520（代收） | **PASS** | `audit/RV-520-20261209-004-第11单复核.md` | 2026-12-09 | 单字段已正位、sha256 一致 5b2aaa29、dlv_check PASS、公钥已交；L1 口径仍挂 DEC |
 | PR#5 pr/stall @7bfb970 | D-30 长任务可观测 | main v1.8 | 已 merge（审计方点） | `delivery-hub/pull/5` | 2026-12-09 | 528→ALIVE 7分 / iAn→STALL 138分，双样本成立 |
+| RV-iAn-20261209-005 | DLV-002 @7254c79（commit 4ce3aaa） | hub inbox/iAn | **PASS** | `audit/RV-iAn-20261209-005-T6复核.md` | 2026-12-09 | T-6 B 方案落地：S-2x=0、唯一真源仅 1 处指向 520、S-01~S-12 未动；整改 rules_version v1.5→v1.8、反判据补"本文件是施工纪律"=0、回滚用 git rm |
+| P-014 "已落仓"未推送 | 审计方宣布落仓未 push | audit + inbox/iAn | FIXED | `audit/ISSUES.md` | 2026-12-09 | DEC-008 首例；补推后真值 audit 1ee0def / inbox/iAn b0f6e4d |

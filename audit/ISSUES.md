@@ -18,3 +18,5 @@
 | P-011 | 520 | **判据输入未入库致结论不可复现**：`ledger_laws.py` 依赖 `monitor_targets.json`（被 .gitignore 排除，仓里只有 .example），任何 clone 上 L1/L2/L3 只能得 `·`，而单内报“L1 全绿” | 真实配置与判据同源却被排除出仓；结论只在施工方沙箱成立 | 三选一：输入缺失即 UNKNOWN 且单内声明 / 入脱敏样例 + `--input` / 真源改仓内可提交路径（DEC-520-006【三】） | OPEN（2026-12-09 立，待 520 处置） |
 | P-012 | 全局 | **镜像仓长期没有 `main` 分支**：`delivery-hub-mirror` 只有 audit / inbox/520 / inbox/iAn / mirror 四条，规则真源（protocol/DELIVERY-RULES.md）在镜像上不存在 | 镜像由审计方按需推送分支，从未建 main；施工方若从镜像读规则，必然读回本地旧副本 | 已补建 `main@6ae42f04`（v1.7）；加入交付检查清单：每次改 protocol 必推镜像 main | FIXED（2026-12-09 补建；三次“旧副本”事件之根因） |
 | P-013 | 全通道 | **会话运行中不可插话 + 单 worker 阻塞**：520 在跑长任务（21:19→21:34 连写代码与单），用户在会话里发不出新指令，审计方也无法判断“它是否还活着” | 产品层单 worker 串行，无中断点；状态只在对话里，不落盘 | D-30：心跳 PROGRESS + 单轮≤25 步 + 同动作 3 次熔断 + 网络 30s 超时 + stall_check.py + next_step/resume_cmd 断点 | FIXED（2026-12-09 v1.8，PR#5 merge `7bfb970`） |
+
+| P-014 | 审计方 | **"已落仓"未推送**：审计方在会话里宣布已落 DEC/INSTR，实际只写本地未 commit 未 push，施工方 fetch 后看不到，只能回"无新令"，令再次退化为聊天转达 | 宣布落仓后不核 `ls-remote` 真值即结束本轮 | 每份审计件推完必须贴 `git ls-remote` 真值（分支 + sha）；宣布值与 ls-remote 不一致即红 `ANNOUNCED_NOT_PUSHED` | FIXED（2026-12-09 立；DEC-008 首例，已补推 audit `1ee0def` / inbox/iAn `b0f6e4d`） |
