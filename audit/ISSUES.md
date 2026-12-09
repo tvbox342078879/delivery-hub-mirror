@@ -12,3 +12,4 @@
 | P-005 | 全局 | **交付双落点**：施工方把 DLV 写在自己仓 `docs/交付/`，未推 hub `inbox/<工程>/` | 对比两处同名 DLV | D-24.2：两处 `sha256` 必须逐字一致，不一致记 `COPY_DRIFT` | OPEN（2026-12-09 立；hub inbox/iAn 最新为 12-08 02:42，而仓内 `DLV-006` 于 12-08 17:19 已回填） |
 | P-006 | 全局 | **规划被绕过**：任务不经 PLAN 下发，PROGRESS 不记账 | 比对下发日与 `PLAN-*.json` / `PROGRESS.json` 的 `updated_at` | G8：下发件 front-matter 缺 `plan_id` 或 `plan_id ∉ PLAN` 即 BLOCK | OPEN（2026-12-09 立；PLAN-iAn 停 12-08 06:17、PROGRESS 停 12-08 17:10，12-09 全部任务清单外） |
 | P-007 | 全局 | **S 段两仓分叉 7 条**：520 `通用层/rules/施工纪律.md` 末号 S-19，zhiyuan-app `docs/施工纪律.md` 末号 S-12 | 两仓 grep S-段末号 | `docs/施工纪律.md` 的 S 段末号必须等于真源；不等即 `STALE_COPY` | OPEN（2026-12-09 立；实测 19 vs 12；导致 S-20 在 iAn 侧成跳号，D-26 第二例） |
+| P-008 | 全局 | **claim 闸误报**：front-matter 与【四 UNKNOWN】段被判 `MEMORY_CLAIM` | 对合格单跑 `--check claim` | 合格单须 PASS、造假冒充须 FAIL；两者同时成立 | OPEN→FIXED（2026-12-09 立并修，PR#2 `pr/d27b`；回归：造假样本仍 1 红、合格单 0 红） |
