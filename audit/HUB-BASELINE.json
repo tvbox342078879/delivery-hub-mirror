@@ -1,0 +1,8 @@
+{
+  "_note": "基线只登记长期稳定的 main 与 inbox/*；audit 由审计方自写、不纳入基线（避免自红）。--update 只在全绿时前进。",
+  "refs": {
+    "inbox/520": "3bda1db",
+    "inbox/iAn": "ca996e1",
+    "main": "12430951"
+  }
+}
