@@ -49,3 +49,5 @@
 | RV-iAn-20261209-004 | 第四版 @505ea16 / HEAD 05ed0fa | hub inbox/iAn | **PASS** | `audit/RV-iAn-20261209-004-转PASS.md` | 2026-12-09 | 三行补齐后 dlv_check PASS；副本 1f3ab32f 一致；日志 7；六条实跑全中；仅余旧账 COPY_DRIFT 5 已声明 |
 | PR#4 pr/sel @6ae42f04 | D-24.6 SELF_TRAILER | main v1.7 | 已 merge（审计方点） | `delivery-hub/pull/4` | 2026-12-09 | 解 trailer_commit 自指循环；双样本 red5/red7 |
 | P-012 镜像缺 main | 镜像仓无规则真源分支 | delivery-hub-mirror | FIXED | `main@6ae42f04` v1.7 | 2026-12-09 | 解释 iAn/520 三次“读旧副本”的通道根因：镜像上根本没有可拉的 main |
+| RV-520-20261209-004 | DLV-011 @da9e00b（commit 5425a1e） | hub inbox/520（代收） | **PASS** | `audit/RV-520-20261209-004-第11单复核.md` | 2026-12-09 | 单字段已正位、sha256 一致 5b2aaa29、dlv_check PASS、公钥已交；L1 口径仍挂 DEC |
+| PR#5 pr/stall @7bfb970 | D-30 长任务可观测 | main v1.8 | 已 merge（审计方点） | `delivery-hub/pull/5` | 2026-12-09 | 528→ALIVE 7分 / iAn→STALL 138分，双样本成立 |
