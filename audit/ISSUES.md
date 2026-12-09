@@ -8,3 +8,6 @@
 | P-001 | iAn | 云盘净化第五步「列清单」第三层文件不可见 | 工坊→云盘净化→读取文件清单→展开分类→展开子目录→文件不出现 | D5 条数==total 且 truncated=false；D6 三层 fixture 每分类 40/40 可见；D7 超限必须提示未列 N 项；D8 dirErrors 必须显示 | OPEN（2026-12-08 立，主因：pan.py:345 limit=500 静默截断，转存路径 :1065 为 5000） |
 | P-002 | iAn | 首页列表渲染高度为 0（白屏） | 冷启动→首页列表 | R2 列表可见 measuredHeight>0（1s 内）；R3 展开 START 必有 END | OPEN（2026-12-08 立；历史 v0.2.55/56/57 三次"根治"均复现） |
 | P-003 | iAn | 追踪只记动作、不记结果，覆盖仅 8 处 | 任意操作后看诊断包 | 八条路径每项至少一条带 result 的事件；缺一即红 | OPEN（2026-12-08 立；TraceLog.kt 59 行 MAX=30，apply 异步） |
+| P-004 | 全局 | **幽灵交付**：活做了不交单，只在会话内口头回复 | 会话说"做完了"→查 hub `inbox/<工程>/` 无对应 DLV | D-24.1：施工仓每个非 merge 提交须被某 DLV 的 commit/parent 命中，否则 `NO_RECEIPT` | OPEN（2026-12-09 立；实测 zhiyuan-app 12-08 起 69 条提交仅 2 条命中，12-09 分支 46 条零命中） |
+| P-005 | 全局 | **交付双落点**：施工方把 DLV 写在自己仓 `docs/交付/`，未推 hub `inbox/<工程>/` | 对比两处同名 DLV | D-24.2：两处 `sha256` 必须逐字一致，不一致记 `COPY_DRIFT` | OPEN（2026-12-09 立；hub inbox/iAn 最新为 12-08 02:42，而仓内 `DLV-006` 于 12-08 17:19 已回填） |
+| P-006 | 全局 | **规划被绕过**：任务不经 PLAN 下发，PROGRESS 不记账 | 比对下发日与 `PLAN-*.json` / `PROGRESS.json` 的 `updated_at` | G8：下发件 front-matter 缺 `plan_id` 或 `plan_id ∉ PLAN` 即 BLOCK | OPEN（2026-12-09 立；PLAN-iAn 停 12-08 06:17、PROGRESS 停 12-08 17:10，12-09 全部任务清单外） |
