@@ -45,7 +45,7 @@ def parse(s):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", required=True)
-    ap.add_argument("--max-idle", type=int, default=600)
+    ap.add_argument("--max-idle", type=int, default=900)
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
 
@@ -67,6 +67,13 @@ def main():
     else:
         sources.append("PROGRESS.json 缺失")
 
+    # 只看当前 HEAD 会漏掉“别的分支刚推过”（clone 停在 main 时最典型）
+    p = subprocess.run(["git", "-C", a.repo, "for-each-ref", "--sort=-committerdate",
+                        "--format=%(committerdate:unix)", "refs/remotes"], capture_output=True, text=True)
+    if p.returncode == 0:
+        vals = [int(x) for x in p.stdout.split() if x.isdigit()]
+        if vals:
+            cands.append(max(vals)); sources.append("git 远端分支最新")
     p = subprocess.run(["git", "-C", a.repo, "log", "-1", "--pretty=%ct"], capture_output=True, text=True)
     if p.returncode == 0 and p.stdout.strip().isdigit():
         cands.append(int(p.stdout.strip())); sources.append("git HEAD")
