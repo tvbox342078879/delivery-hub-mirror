@@ -44,17 +44,8 @@ python3 protocol/bin/dlv_whoami.py --actor <520|iAn|audit> --repo <你的仓> --
 2. 用"文本里有没有这个词"当判据 → 记 FAIL（D-04），520 侧实测 contains 判据占 91.6%，等于没判。
 3. rules_version 用旧的 → 直接退回（D-12）。这是换模型时最高频的错误。
 
-## 钥匙清单（D-16，谁有哪把、能读什么、能写哪里）
+## 钥匙清单（D-16）
 
-| 谁 | 钥匙类型 | 读 | 写 | 现状 |
-|---|---|---|---|---|
-| 审计员 | 账号 token（`repo` 域） | 全部 | **仅 `audit`**（纪律约束，非 GitHub 强制） | ✅ 已下发，回单自落 |
-| iAn | deploy key（读写） | 全部 | `inbox/iAn`（`BRANCH_GUARD` 约束） | ✅ 已装 |
-| 520 | 待发写 key | 全部 | `inbox/520`（`BRANCH_GUARD` 约束） | ⏳ 等 520 交公钥后即发 |
-| 任何陌生读者 | 公开镜像 | `mirror` 分支 | 无 | ✅ `delivery-hub-mirror` |
+真源已归位（2026-12-09）：条文与表见 `protocol/DELIVERY-RULES.md` 的 **D-16** 条。本节不再重复，避免两处副本漂移（D-07d 同型）。
 
-规矩三条：
-
-1. **写 key 能推所有分支，隔离靠 `BRANCH_GUARD` + 纪律**。GitHub 个人私有仓无法按 key 锁分支，所以脚本里必须设 `BRANCH_GUARD`，越界即 `FAIL CONF-1`。
-2. 越界不是"技术故障"，是**纪律事件**：要在 `audit/LEDGER.md` 记一笔，并说明谁在什么时候推了不该推的分支。
-3. 新模型接入，先交**公钥**（`ssh-keygen -t ed25519 -f ~/.ssh/dlv_<自己> -N ''`），审计员加 key 后再开工。**私钥永不出本机、不进聊天、不入仓。**
+现行摘要：审计员只写 `audit`；iAn 写 `inbox/iAn`；520 写 key 未发，交付走 D-07c 代收 + D-24.R；陌生读者只读镜像 `mirror` / `audit`。

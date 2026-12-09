@@ -1,6 +1,7 @@
 # 交付纪律 v1（唯一真源）
 
-rules_version: v1.3
+rules_version: v1.4
+rules_version_note: v1.4（2026-12-09）：D-16 钥匙清单真源归位；新增 D-24 交付单机检五子条 + D-24.R 代收出口。编号不等于章节顺序，D-17/D-18 在第一节。
 
 > 本文件是三个角色（520 模型 / i安 模型 / 审计员）共用的唯一交付规矩。改本文件必须走"规则变更票"（type=FT，phase=RULE），一票一 commit，并在单里给旧条文与新条文对照。任何角色引用本文件时以本文件当前版本为准，聊天里说的不算。
 
@@ -108,6 +109,20 @@ rules_version: v1.3
 
 **D-15 审计可读性（v1.1 新增）。** 中枢必须存在一条**公开只读镜像**（`delivery-hub-mirror`），每次 `dlv.sh push` 同步推一份 `inbox/` + `audit/` + `STATE.json` + `START-HERE.md`。理由：审计员无 GitHub 凭据，私有仓对它等于不存在——已实测 `git ls-remote` 私有仓返回 `could not read Username`，即"交付了但审计员看不见 = 未交付"（D-01 的延伸）。单内仍禁写口令/密钥内容（沿用 D-06）。
 
+**D-16 钥匙清单（2026-12-09 由 `START-HERE.md` 提为正式条文·真源归位）。** 谁有哪把钥匙、能读什么、能写哪里，一张表定死；改表即改权限，改表要走 `type=AUTHZ` + 规则变更票。
+
+| 谁 | 钥匙类型 | 读 | 写 | 现状 |
+|---|---|---|---|---|
+| 审计员 | 账号 token（`repo` 域） | 全部 | **仅 `audit`**（纪律约束，非 GitHub 强制） | 已下发，回单自落 |
+| iAn | deploy key（读写） | 全部 | `inbox/iAn`（`BRANCH_GUARD` 约束） | 已装 |
+| 520 | 待发写 key | 全部 | `inbox/520`（`BRANCH_GUARD` 约束） | 未发，交付走 D-07c 代收 + D-24.R |
+| 任何陌生读者 | 公开镜像 | `mirror` / `audit` | 无 | 已通 |
+
+三条规矩：① 写 key 能推所有分支，隔离靠 `BRANCH_GUARD` + 纪律，越界即 `FAIL CONF-1`；② 越界不是技术故障而是纪律事件，须记 `audit/LEDGER.md` 写明谁何时推了不该推的分支；③ 新模型接入先交公钥（`ssh-keygen -t ed25519 -f ~/.ssh/dlv_<自己> -N ''`），私钥永不出本机、不进聊天、不入仓。
+
+判据：`dlv_whoami.py --actor <自己>` 的 `VERDICT=PASS` 且其 `WRITABLE` 与本节表逐项一致；表里没有的 actor 一律 `FAIL 身份错位`。
+
+
 ## 六 推送机制（"自动推"如何成立）
 
 1. `dlv.sh push <单>` 是**唯一推送出口**（推两条：`inbox/<工程>` + 镜像 `mirror`）：先跑 `dlv_check.py`，不过不推；过了才写进 hub `inbox/<工程>/` 并以 `DLV: <id> <verdict>` 提交、推到 `inbox/<工程>` 分支。
@@ -150,3 +165,29 @@ delivery-hub/
 4. **已勾项判据只许补证据，不许重定义**。改了判据等于把已过的验收作废。
 
 判据：`plan/PLAN-iAn.json` 的 `frozen` 为 `true` 且项数不增；新增项若无 INCIDENT + `authz_by=用户`，`dlv_check` 应判 BLOCK。
+
+## 八 交付单机检（D-24，v1.4 新增）
+
+**D-24 交付单机检五子条（2026-12-09，用户授权）。** 解决 D-01 只有定性条文、无机检的问题：条文写"未进 hub = 未交付"，但没人判、判不出来也没记什么，实测 12-08 起 69 条提交仅 2 条被单命中。由 `protocol/bin/receipt_gate.py` 双向比对，任一不过即退单。
+
+| 子条 | 判据 | 记法 |
+|---|---|---|
+| D-24.1 覆盖 | 施工仓 `main` 每个非 merge 提交，必须被 hub `inbox/<工程>/` 某张 DLV 的 `commit` 或 `parent` 命中 | `NO_RECEIPT` |
+| D-24.2 同点 | 施工仓 `docs/交付/DLV-*.md` 与 hub 同名文件 `sha256` 逐字一致 | `COPY_DRIFT` |
+| D-24.3 实体 | DLV 的 `commit` 必须 `git cat-file -e` 通过 | `DANGLING_COMMIT` |
+| D-24.4 有料 | DLV 须含【三 改动】表且每行带 `path:line`；无表或全空 → `verdict` 不得为 PASS | `EMPTY_PAYLOAD` |
+| D-24.5 时点 | `ts` 不得早于 `commit` committer date 300 秒以上 | `BACKDATED` |
+
+**D-24.R 代收出口（防误判）。** 无写 key 的一方（现为 520）在 D-07c 代收期内，其未覆盖提交记 `PENDING_RELAY`，不记 `NO_RECEIPT`；但须同时满足：① 公开镜像 `inbox/<工程>` HEAD 与私有 hub 逐字一致；② 每批代收在 commit message 记来源 sha。缺任一条，回退记 `NO_RECEIPT`——通道没通不能算施工方违约。
+
+五子条口径：`NO_RECEIPT` / `COPY_DRIFT` / `DANGLING_COMMIT` / `EMPTY_PAYLOAD` / `BACKDATED` 全部 **fail-closed**；rc=0 全绿、rc=1 有红、rc=2 无法判定（不得计通过）。
+
+机检入口：
+
+```
+python3 protocol/bin/receipt_gate.py --project <iAn|520> --repo <施工仓> --hub <hub仓> [--json]
+```
+
+接入：各仓 `verify.sh` / `scripts/judge_all.sh` 各加一行；`dlv_check.py` 推送前先跑本闸，红则不推。
+
+判据（本条的元判据）：`receipt_gate.py` 对 12-08 起的历史必须能报出 ≥40 条 `NO_RECEIPT`（2026-12-09 首次实测 43 条：初版仅做前缀匹配算得 67，加入 `parent` 区间判定后收紧到 43，取后者为准），且补单后的同一区间必须转 rc=0。报不出 40 条即闸失效；报出 67 条则说明覆盖判定未用区间法，同样判失效。
